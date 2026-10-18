@@ -45,8 +45,8 @@ const variantStyles: Record<string, React.CSSProperties> = {
   },
   success: {
     backgroundColor: 'rgba(34, 197, 94, 0.15)',
-    color: '#4ade80',
-    border: '1px solid rgba(34, 197, 94, 0.3)',
+    color: 'var(--rd-color-tertiary, #22c55e)',
+    border: '1px solid rgba(34, 197, 94, 0.35)',
   },
   warning: {
     backgroundColor: 'var(--rd-color-tertiary-container)',

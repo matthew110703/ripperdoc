@@ -1,5 +1,44 @@
 # @ripperdoc-chrome77/components
 
+## 1.4.0
+
+### Minor Changes
+
+- chore(release): bump package versions (minor)
+
+### Patch Changes
+
+- Updated dependencies
+  - @ripperdoc-chrome77/themes@1.3.0
+  - @ripperdoc-chrome77/tokens@1.4.0
+  - @ripperdoc-chrome77/utils@1.3.0
+
+## 1.3.0
+
+### Minor Changes
+
+- chore(release): bump package versions (minor)
+
+### Patch Changes
+
+- Updated dependencies
+  - @ripperdoc-chrome77/themes@1.2.0
+  - @ripperdoc-chrome77/tokens@1.3.0
+  - @ripperdoc-chrome77/utils@1.2.0
+
+## 1.2.0
+
+### Minor Changes
+
+- Minor version bump across design system packages in preparation for publishing.
+
+### Patch Changes
+
+- Updated dependencies
+  - @ripperdoc-chrome77/tokens@1.2.0
+  - @ripperdoc-chrome77/themes@1.1.0
+  - @ripperdoc-chrome77/utils@1.1.0
+
 ## 1.1.0
 
 ### Minor Changes

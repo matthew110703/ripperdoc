@@ -1,3 +1,5 @@
+'use client';
+
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export type Theme = 'obsidian' | 'luminous';
@@ -23,13 +25,18 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   storageKey = 'rd-theme',
   applyToRoot = true,
 }) => {
-  const [theme, setThemeState] = useState<Theme>(() => {
+  // Initialize with defaultTheme so server and initial client render match identically
+  const [theme, setThemeState] = useState<Theme>(defaultTheme);
+
+  // Sync with localStorage only after client-side hydration completes
+  useEffect(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem(storageKey);
-      if (saved === 'obsidian' || saved === 'luminous') return saved;
+      if (saved === 'obsidian' || saved === 'luminous') {
+        setThemeState(saved);
+      }
     }
-    return defaultTheme;
-  });
+  }, [storageKey]);
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme);
@@ -50,7 +57,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
-      <div data-theme={theme} style={{ display: 'contents' }}>
+      <div data-theme={theme} style={{ display: 'contents' }} suppressHydrationWarning>
         {children}
       </div>
     </ThemeContext.Provider>
@@ -60,7 +67,12 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
 export const useTheme = (): ThemeContextType => {
   const context = useContext(ThemeContext);
   if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
+    // Return resilient default during SSR / static prerender
+    return {
+      theme: 'obsidian',
+      setTheme: () => {},
+      toggleTheme: () => {},
+    };
   }
   return context;
 };

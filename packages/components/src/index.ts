@@ -11,12 +11,18 @@ export * from './primitives/Container';
 
 // Actions
 export * from './actions/Button';
+export * from './actions/ChamferedButton';
+export * from './actions/ServerSelector';
 
 // Feedback
 export * from './feedback/Badge';
 
 // Surfaces
 export * from './surfaces/Card';
+export * from './surfaces/MediaCard';
+export * from './surfaces/MediaRail';
+export * from './surfaces/ThemeSwitcher';
+export * from './surfaces/VideoPlayer';
 
 // Motion System & Primitives
 export * from './motion';
