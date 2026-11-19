@@ -14,6 +14,9 @@ export * from './actions/Button';
 export * from './actions/ChamferedButton';
 export * from './actions/ServerSelector';
 
+// Inputs
+export * from './inputs/Select';
+
 // Feedback
 export * from './feedback/Badge';
 

@@ -11,7 +11,7 @@ try {
     const filters = args
       .map((pkg) => {
         const cleanName = pkg.replace(/^@(ripperdoc-chrome77|ripperdoc)\//, '');
-        return `--filter "@ripperdoc-chrome77/${cleanName}"`;
+        return `--filter "@ripperdoc-chrome77/${cleanName}..."`;
       })
       .join(' ');
 

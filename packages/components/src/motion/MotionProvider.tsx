@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useState, useMemo, useSyncExternalStore } from 'react';
 import { MotionConfig, type Transition } from 'motion/react';
 import { transitions } from '@ripperdoc-chrome77/tokens';
 
@@ -115,7 +115,13 @@ export const MotionProvider: React.FC<MotionProviderProps> = ({
       >
         <div
           data-motion-disabled={disabled ? 'true' : undefined}
-          data-reduced-motion={reducedMotion !== 'user' ? reducedMotion : undefined}
+          data-reduced-motion={
+            reducedMotion === 'always'
+              ? 'true'
+              : reducedMotion === 'never'
+              ? 'never'
+              : undefined
+          }
           style={{ display: 'contents' }}
         >
           {children}
@@ -132,26 +138,32 @@ export const useMotionConfig = (): MotionContextValue => {
   return useContext(MotionContext);
 };
 
+function subscribeReducedMotion(onStoreChange: () => void): () => void {
+  if (typeof window === 'undefined' || !window.matchMedia) return () => {};
+  const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  mediaQuery.addEventListener('change', onStoreChange);
+  return () => mediaQuery.removeEventListener('change', onStoreChange);
+}
+
+function getReducedMotionSnapshot(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function getReducedMotionServerSnapshot(): boolean {
+  return false;
+}
+
 /**
  * Hook to check if reduced motion is active (via OS setting or provider override).
  */
 export const useReducedMotion = (): boolean => {
   const { disabled, reducedMotion } = useMotionConfig();
-  const [systemReduced, setSystemReduced] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const handler = (event: MediaQueryListEvent) => {
-      setSystemReduced(event.matches);
-    };
-
-    mediaQuery.addEventListener('change', handler);
-    return () => mediaQuery.removeEventListener('change', handler);
-  }, []);
+  const systemReduced = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot
+  );
 
   if (disabled) return true;
   if (reducedMotion === 'always') return true;

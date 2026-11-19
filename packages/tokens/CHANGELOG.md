@@ -1,5 +1,13 @@
 # @ripperdoc-chrome77/tokens
 
+## 1.5.0
+
+### Minor Changes
+
+- feat(tokens): update foundation CSS tokens and clean TypeScript declaration targets
+  
+  - Refine `foundations.css` token defaults and emit declaration artifacts exclusively to `dist/`.
+
 ## 1.4.0
 
 ### Minor Changes

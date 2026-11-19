@@ -1,6 +1,6 @@
 {
   "name": "@ripperdoc-chrome77/themes",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Theme specifications (Obsidian & Luminous) and ThemeProvider for Ripperdoc",
   "type": "module",
   "main": "./dist/index.cjs",

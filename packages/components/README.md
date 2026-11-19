@@ -74,6 +74,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 | Component | Description | Key Props |
 | :--- | :--- | :--- |
 | **`Button`** | Accessible button with states, variants, and spinner. | `variant` (`primary`, `secondary`, `outline`, `ghost`, `danger`), `size` (`sm`, `md`, `lg`), `isLoading`, `leftIcon`, `rightIcon` |
+| **`ChamferedButton`** | Styled action button with chamfered/rounded geometry and motion feedback. | `variant` (`primary`, `secondary`, `ghost`), `size` (`sm`, `md`, `lg`), `icon` |
+| **`ServerSelector`** | Accessible server/source switcher pill bar. | `servers`, `activeServerId`, `onSelectServer` |
+
+### Inputs
+
+| Component | Description | Key Props |
+| :--- | :--- | :--- |
+| **`Select`** | Accessible, keyboard-navigable custom combobox/listbox select dropdown with `--rd-*` theme tokens and motion transitions. | `options`, `value`, `onChange`, `size` (`sm`, `md`, `lg`), `align` (`start`, `end`), `placeholder`, `disabled`, `fullWidth` |
 
 ### Feedback
 
@@ -86,6 +94,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 | Component | Description | Key Props |
 | :--- | :--- | :--- |
 | **`Card`** | Surface container with elevation levels and slots. | `variant` (`flat`, `raised`, `overlay`, `interactive`), `header`, `footer`, `padding` |
+| **`MediaCard`** | Poster, backdrop, and ranked media card with crawlable `href` anchor support and quick-action slots. | `id`, `title`, `imageUrl`, `variant` (`poster`, `backdrop`, `ranked`), `href`, `onSelect`, `onPlay`, `onToggleWatchlist` |
+| **`MediaRail`** | Horizontal scrollable media rail with navigation chevrons and header actions. | `title`, `subtitle`, `children`, `action` |
+| **`ThemeSwitcher`** | Obsidian/Luminous theme toggle segmented pill control. | `theme`, `onToggle`, `className` |
+| **`VideoPlayer`** | Generic HTML5/HLS video player surface with custom controls, scrubber, and hotkeys. | `src`, `poster`, `title`, `subtitles`, `autoPlay`, `onEnded` |
 
 ---
 

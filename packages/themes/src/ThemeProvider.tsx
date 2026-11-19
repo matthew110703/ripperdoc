@@ -1,6 +1,13 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+} from 'react';
 
 export type Theme = 'obsidian' | 'luminous';
 
@@ -19,35 +26,83 @@ export interface ThemeProviderProps {
   applyToRoot?: boolean;
 }
 
+function detectSystemTheme(): Theme | null {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return null;
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'obsidian'
+    : 'luminous';
+}
+
+function readStoredTheme(storageKey: string): Theme | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const saved = window.localStorage.getItem(storageKey);
+    if (saved === 'obsidian' || saved === 'luminous') {
+      return saved;
+    }
+    const systemTheme = detectSystemTheme();
+    if (systemTheme) {
+      window.localStorage.setItem(storageKey, systemTheme);
+      return systemTheme;
+    }
+    return null;
+  } catch {
+    return detectSystemTheme();
+  }
+}
+
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   children,
   defaultTheme = 'obsidian',
   storageKey = 'rd-theme',
   applyToRoot = true,
 }) => {
-  // Initialize with defaultTheme so server and initial client render match identically
-  const [theme, setThemeState] = useState<Theme>(defaultTheme);
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      if (typeof window === 'undefined') return () => {};
+      const customEventName = `rd-theme-change:${storageKey}`;
+      const handleStorage = (e: StorageEvent) => {
+        if (!e.key || e.key === storageKey) onStoreChange();
+      };
+      const handleCustom = () => onStoreChange();
+      window.addEventListener('storage', handleStorage);
+      window.addEventListener(customEventName, handleCustom);
+      return () => {
+        window.removeEventListener('storage', handleStorage);
+        window.removeEventListener(customEventName, handleCustom);
+      };
+    },
+    [storageKey]
+  );
 
-  // Sync with localStorage only after client-side hydration completes
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(storageKey);
-      if (saved === 'obsidian' || saved === 'luminous') {
-        setThemeState(saved);
+  const getSnapshot = useCallback(
+    () => readStoredTheme(storageKey) ?? defaultTheme,
+    [storageKey, defaultTheme]
+  );
+
+  const getServerSnapshot = useCallback(() => defaultTheme, [defaultTheme]);
+
+  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+  const setTheme = useCallback(
+    (newTheme: Theme) => {
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem(storageKey, newTheme);
+        } catch {
+          // Ignore storage errors in sandboxed/private environments
+        }
+        window.dispatchEvent(new CustomEvent(`rd-theme-change:${storageKey}`));
       }
-    }
-  }, [storageKey]);
+    },
+    [storageKey]
+  );
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(storageKey, newTheme);
-    }
-  };
-
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     setTheme(theme === 'obsidian' ? 'luminous' : 'obsidian');
-  };
+  }, [theme, setTheme]);
 
   useEffect(() => {
     if (applyToRoot && typeof document !== 'undefined') {
@@ -55,8 +110,13 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     }
   }, [theme, applyToRoot]);
 
+  const contextValue = useMemo(
+    () => ({ theme, setTheme, toggleTheme }),
+    [theme, setTheme, toggleTheme]
+  );
+
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={contextValue}>
       <div data-theme={theme} style={{ display: 'contents' }} suppressHydrationWarning>
         {children}
       </div>

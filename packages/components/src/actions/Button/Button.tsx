@@ -90,6 +90,7 @@ const sizeStyles: Record<string, React.CSSProperties> = {
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
+      type = 'button',
       variant = 'primary',
       size = 'md',
       fullWidth = false,
@@ -178,9 +179,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       return (
         <motion.button
           ref={ref}
+          type={type}
           disabled={disabled || loading}
           aria-busy={loading}
-          className={cn(buttonVariants({ variant, size, fullWidth, className }))}
+          className={cn(
+            buttonVariants({ variant, size, fullWidth, className }),
+            'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rd-color-focus,#2563eb)]'
+          )}
           style={baseStyles}
           whileHover={disabled || loading ? undefined : { scale: 1.015 }}
           whileTap={disabled || loading ? undefined : { scale: 0.97 }}
@@ -195,9 +200,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
+        type={type}
         disabled={disabled || loading}
         aria-busy={loading}
-        className={cn(buttonVariants({ variant, size, fullWidth, className }))}
+        className={cn(
+          buttonVariants({ variant, size, fullWidth, className }),
+          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rd-color-focus,#2563eb)]'
+        )}
         style={baseStyles}
         {...props}
       >

@@ -3,6 +3,7 @@
  * Pristine atmospheric minimalism, daylight fidelity, electric cobalt energy
  */
 [data-theme='luminous'] {
+  color-scheme: light;
   --rd-theme-name: 'luminous';
 
   /* Surface Hierarchy */

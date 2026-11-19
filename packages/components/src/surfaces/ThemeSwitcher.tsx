@@ -20,16 +20,15 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
     <button
       type="button"
       onClick={toggleTheme}
+      aria-label={`Switch to ${isObsidian ? 'Luminous' : 'Obsidian'} theme`}
+      aria-pressed={isObsidian}
       title={`Current: ${theme.toUpperCase()}. Switch to ${isObsidian ? 'Luminous' : 'Obsidian'}`}
       className={cn(
-        'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition-all cursor-pointer border backdrop-blur-md',
-        isObsidian
-          ? 'bg-white/10 border-white/10 text-[var(--rd-color-on-surface,#e5e2e1)] hover:bg-white/15 hover:border-white/20'
-          : 'bg-black/5 border-black/10 text-[var(--rd-color-on-surface,#0b1c30)] hover:bg-black/10 hover:border-black/20',
+        'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition-all cursor-pointer border backdrop-blur-md bg-[var(--rd-color-surface-container-high)] border-[var(--rd-color-outline-variant)]/60 text-[var(--rd-color-on-surface)] hover:bg-[var(--rd-color-surface-container-highest)] hover:border-[var(--rd-color-outline)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rd-color-focus)] focus-visible:ring-offset-1',
         className
       )}
     >
-      <span className="text-sm">{isObsidian ? '🌙' : '☀️'}</span>
+      <span aria-hidden="true" className="text-sm">{isObsidian ? '🌙' : '☀️'}</span>
       {showLabel && <span>{isObsidian ? 'Obsidian' : 'Luminous'}</span>}
     </button>
   );

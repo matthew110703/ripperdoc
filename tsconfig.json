@@ -22,6 +22,8 @@
       "@ripperdoc-chrome77/utils/*": ["./packages/utils/src/*"],
       "@ripperdoc-chrome77/components": ["./packages/components/src/index.ts"],
       "@ripperdoc-chrome77/components/*": ["./packages/components/src/*"],
+      "@ripperdoc-chrome77/player": ["./packages/player/src/index.ts"],
+      "@ripperdoc-chrome77/player/*": ["./packages/player/src/*"],
       "@ripperdoc/tokens": ["./packages/tokens/src/index.ts"],
       "@ripperdoc/tokens/*": ["./packages/tokens/src/*"],
       "@ripperdoc/themes": ["./packages/themes/src/index.ts"],

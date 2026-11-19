@@ -1,0 +1,40 @@
+{
+  "name": "@ripperdoc-chrome77/player",
+  "version": "1.0.0",
+  "description": "Accessible Netwatch Player — cinematic streaming UI for Ripperdoc design system",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "@ripperdoc-chrome77/themes": "workspace:*",
+    "@ripperdoc-chrome77/tokens": "workspace:*",
+    "@ripperdoc-chrome77/utils": "workspace:*",
+    "hls.js": "^1.7.3",
+    "lucide-react": "^1.58.0",
+    "motion": "^13.2.0"
+  },
+  "scripts": {
+    "dev": "tsup --watch",
+    "build": "tsup && tsc --emitDeclarationOnly",
+    "typecheck": "tsc --noEmit"
+  }
+}

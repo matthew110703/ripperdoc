@@ -25,9 +25,16 @@ export const ServerSelector: React.FC<ServerSelectorProps> = ({
   className,
 }) => {
   return (
-    <div className={cn('flex flex-wrap items-center gap-2', className)}>
-      <div className="flex items-center gap-2 mr-1 text-xs font-medium text-[var(--rd-color-on-surface-variant,#c2c6d7)]">
-        <span className="w-2 h-2 rounded-full bg-[var(--rd-color-primary,#b0c6ff)] animate-pulse" />
+    <div
+      role="radiogroup"
+      aria-label="Streaming server selection"
+      className={cn('flex flex-wrap items-center gap-2', className)}
+    >
+      <div className="flex items-center gap-2 mr-1 text-xs font-medium text-[var(--rd-color-on-surface-variant)]">
+        <span
+          aria-hidden="true"
+          className="w-2 h-2 rounded-full bg-[var(--rd-color-primary)] animate-pulse"
+        />
         <span>Server Stream:</span>
       </div>
       {servers.map((server) => {
@@ -36,18 +43,39 @@ export const ServerSelector: React.FC<ServerSelectorProps> = ({
           <button
             key={server.id}
             type="button"
+            role="radio"
+            aria-checked={isActive}
             onClick={() => onSelectServer(server.id)}
             className={cn(
-              'px-3 py-1.5 text-xs font-medium rounded-lg transition-all cursor-pointer border flex items-center gap-1.5',
+              'min-h-[40px] px-3 py-1.5 text-xs font-medium rounded-lg transition-all cursor-pointer border flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rd-color-focus)] focus-visible:ring-offset-1',
               isActive
-                ? 'bg-[var(--rd-color-primary-container,#558dff)] text-white border-transparent shadow-sm'
-                : 'bg-[var(--rd-color-surface-container-high,#2a2a2a)] text-[var(--rd-color-on-surface,#e5e2e1)] border-white/5 hover:border-white/20 hover:bg-[var(--rd-color-surface-container-highest,#353534)]'
+                ? 'bg-[var(--rd-color-primary)] text-[var(--rd-color-on-primary)] border-transparent shadow-sm'
+                : 'bg-[var(--rd-color-surface-container-high)] text-[var(--rd-color-on-surface)] border-[var(--rd-color-outline-variant)]/50 hover:border-[var(--rd-color-outline)] hover:bg-[var(--rd-color-surface-container-highest)]'
             )}
           >
             <span>{server.name}</span>
             {server.quality && (
-              <span className="text-[10px] px-1 py-0.2 bg-black/20 rounded font-semibold">
+              <span
+                className={cn(
+                  'text-[10px] px-1.5 py-0.5 rounded font-semibold',
+                  isActive
+                    ? 'bg-[var(--rd-color-on-primary)]/15 text-[var(--rd-color-on-primary)]'
+                    : 'bg-[var(--rd-color-surface-container-lowest)]/80 text-[var(--rd-color-on-surface-variant)]'
+                )}
+              >
                 {server.quality}
+              </span>
+            )}
+            {server.isRecommended && (
+              <span
+                className={cn(
+                  'text-[10px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider',
+                  isActive
+                    ? 'bg-[var(--rd-color-on-primary)]/20 text-[var(--rd-color-on-primary)]'
+                    : 'bg-[var(--rd-color-primary)]/15 text-[var(--rd-color-primary)]'
+                )}
+              >
+                Direct
               </span>
             )}
           </button>

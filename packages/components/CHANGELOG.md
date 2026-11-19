@@ -1,5 +1,24 @@
 # @ripperdoc-chrome77/components
 
+## 1.5.0
+
+### Minor Changes
+
+- feat(components): add accessible Select dropdown, crawlable MediaCard anchors, and surface refinements
+  
+  - Add accessible, keyboard-navigable `Select` dropdown component (`combobox`/`listbox` ARIA roles, `--rd-*` theme tokens, motion transitions, outside-click dismiss, and hidden scrollbars).
+  - Add crawlable `href` anchor support to `MediaCard` (`<motion.a>`) while preserving SPA click handlers.
+  - Enhance `MediaRail`, `ServerSelector`, `ThemeSwitcher`, `Button`, `Badge`, and `MotionProvider` SSR hydration safety.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @ripperdoc-chrome77/themes@1.4.0
+  - @ripperdoc-chrome77/tokens@1.5.0
+  - @ripperdoc-chrome77/utils@1.4.0
+
 ## 1.4.0
 
 ### Minor Changes

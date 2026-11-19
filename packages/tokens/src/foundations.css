@@ -18,6 +18,8 @@
   --rd-space-10: 40px;
   --rd-space-12: 48px;
   --rd-space-16: 64px;
+  --rd-space-20: 80px;
+  --rd-space-24: 96px;
 
   /* Radius Scale */
   --rd-radius-sm: 4px;
@@ -64,10 +66,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-reduced-motion='never']) {
+  :root:not([data-reduced-motion='never']),
+  :root:not([data-reduced-motion='never']) * {
     --rd-duration-fast: 0.01ms;
     --rd-duration-normal: 0.01ms;
     --rd-duration-slow: 0.01ms;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 

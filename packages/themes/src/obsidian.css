@@ -2,8 +2,9 @@
  * Ripperdoc Theme: Obsidian
  * Modern cinematic minimalism, dark-mode default, deep tonal layering
  */
-:root,
+:where(:root),
 [data-theme='obsidian'] {
+  color-scheme: dark;
   --rd-theme-name: 'obsidian';
 
   /* Surface Hierarchy */

@@ -14,7 +14,7 @@ export function usePlayerControls({ isPlaying, seekRelative }: UsePlayerControls
   const [hoverPosition, setHoverPosition] = useState<number>(0);
   const [tapRipple, setTapRipple] = useState<'left' | 'right' | null>(null);
 
-  const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTapRef = useRef<{ time: number; x: number }>({ time: 0, x: 0 });
 
   const resetHideTimer = useCallback(() => {
