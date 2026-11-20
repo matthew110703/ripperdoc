@@ -133,6 +133,8 @@ export const NetwatchPlayer: React.FC<NetwatchPlayerProps> = ({
   onSearchSubtitles,
   skipIntro,
   chapters,
+  initialPlaybackPrefs,
+  onPlaybackPrefsChange,
 }) => {
   const ps = usePlayerState(initialSubtitles, initialError, initialOverlay);
   const rawScopeId = useId();
@@ -236,6 +238,8 @@ export const NetwatchPlayer: React.FC<NetwatchPlayerProps> = ({
     previewMode,
     previewDuration,
     previewCurrentTime,
+    initialPlaybackPrefs,
+    onPlaybackPrefsChange,
     setIsPlaying: ps.setIsPlaying,
     setIsBuffering: ps.setIsBuffering,
     setCurrentTime: ps.setCurrentTime,

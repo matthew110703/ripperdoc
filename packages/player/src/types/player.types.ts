@@ -40,6 +40,15 @@ export interface PlayerQualityLevel {
   bitrate?: number;
 }
 
+/** Per-title playback prefs (quality, subs, speed, volume) — app-owned persistence. */
+export interface PlaybackPrefs {
+  qualityHeight?: 'auto' | number;
+  subtitleLang?: string | 'off';
+  playbackSpeed?: number;
+  volume?: number;
+  muted?: boolean;
+}
+
 export type PlayerState =
   | 'idle'
   | 'loading'
@@ -136,6 +145,12 @@ export interface NetwatchPlayerProps {
   skipIntro?: { start: number; end: number };
   /** Chapter markers rendered as tick marks on the timeline scrubber. */
   chapters?: { time: number; label: string }[];
+  /** Optional key for app-side prefs storage (not read by player). */
+  prefsKey?: string;
+  /** Initial playback prefs to restore after refresh */
+  initialPlaybackPrefs?: PlaybackPrefs;
+  /** Called when user changes quality, subs, speed, or volume */
+  onPlaybackPrefsChange?: (patch: Partial<PlaybackPrefs>) => void;
 }
 
 /** @deprecated Use `NetwatchPlayer` — removed in a future release */

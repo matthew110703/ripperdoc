@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useCallback, useState } from 'react';
-import { PlayerQualityLevel, PlayerSubtitleTrack } from '../types/player.types';
+import { PlaybackPrefs, PlayerQualityLevel, PlayerSubtitleTrack } from '../types/player.types';
 import { EMPTY_SUBTITLES } from '../constants';
 
 interface UseHlsEngineProps {
@@ -14,6 +14,8 @@ interface UseHlsEngineProps {
   previewMode?: boolean;
   previewDuration?: number;
   previewCurrentTime?: number;
+  initialPlaybackPrefs?: PlaybackPrefs;
+  onPlaybackPrefsChange?: (patch: Partial<PlaybackPrefs>) => void;
   // Direct state setters — no dispatch/reducer
   setIsPlaying: (v: boolean) => void;
   setIsBuffering: (v: boolean) => void;
@@ -57,6 +59,8 @@ export function useHlsEngine({
   previewMode = false,
   previewDuration = 7200,
   previewCurrentTime = 0,
+  initialPlaybackPrefs,
+  onPlaybackPrefsChange,
   setIsPlaying,
   setIsBuffering,
   setCurrentTime,
@@ -89,6 +93,17 @@ export function useHlsEngine({
   const startTimeRef = useRef(startTime);
   const hasAppliedStartTimeRef = useRef(false);
   const subtitlesRef = useRef(subtitles);
+  const initialPlaybackPrefsRef = useRef(initialPlaybackPrefs);
+  const onPlaybackPrefsChangeRef = useRef(onPlaybackPrefsChange);
+  const appliedSubtitlePrefRef = useRef(false);
+
+  useEffect(() => {
+    initialPlaybackPrefsRef.current = initialPlaybackPrefs;
+  }, [initialPlaybackPrefs]);
+
+  useEffect(() => {
+    onPlaybackPrefsChangeRef.current = onPlaybackPrefsChange;
+  }, [onPlaybackPrefsChange]);
 
   useEffect(() => {
     initialSubtitlesRef.current = initialSubtitles;
@@ -130,6 +145,25 @@ export function useHlsEngine({
     });
   }, [initialSubtitles, previewMode, setSubtitles]);
 
+  // Restore subtitle language preference once tracks are available
+  useEffect(() => {
+    if (previewMode || appliedSubtitlePrefRef.current) return;
+    const pref = initialPlaybackPrefsRef.current?.subtitleLang;
+    if (pref === undefined) return;
+    if (pref === 'off') {
+      setCurrentSubtitle(null);
+      appliedSubtitlePrefRef.current = true;
+      return;
+    }
+    const match = subtitles.find(
+      (t) => t.lang?.toLowerCase() === pref.toLowerCase() || t.label?.toLowerCase() === pref.toLowerCase()
+    );
+    if (match) {
+      setCurrentSubtitle(match.id);
+      appliedSubtitlePrefRef.current = true;
+    }
+  }, [subtitles, previewMode, setCurrentSubtitle]);
+
   // Preview mode bootstrap
   useEffect(() => {
     if (!previewMode) {
@@ -170,6 +204,22 @@ export function useHlsEngine({
     hasAppliedStartTimeRef.current = false;
     let networkRetries = 0;
     let mediaRetries = 0;
+    appliedSubtitlePrefRef.current = false;
+
+    const prefs = initialPlaybackPrefsRef.current;
+    if (prefs?.volume !== undefined) {
+      video.volume = Math.min(1, Math.max(0, prefs.volume));
+      setVolumeState(video.volume);
+      savedVolumeRef.current = video.volume;
+    }
+    if (prefs?.muted) {
+      video.muted = true;
+      setIsMuted(true);
+    }
+    if (prefs?.playbackSpeed && prefs.playbackSpeed > 0) {
+      video.playbackRate = prefs.playbackSpeed;
+      setPlaybackSpeedState(prefs.playbackSpeed);
+    }
 
     const tryApplyInitialSeek = () => {
       const target = startTimeRef.current;
@@ -237,6 +287,18 @@ export function useHlsEngine({
               .sort((a, b) => (b.height || 0) - (a.height || 0));
 
             setQualities([{ id: -1, label: 'Auto (Best)' }, ...sortedLevels]);
+
+            const qualityPref = initialPlaybackPrefsRef.current?.qualityHeight;
+            if (qualityPref === 'auto' || qualityPref === undefined) {
+              hls.currentLevel = -1;
+              setCurrentQuality(-1);
+            } else if (typeof qualityPref === 'number') {
+              const levelIndex = data.levels.findIndex((lvl) => lvl.height === qualityPref);
+              if (levelIndex >= 0) {
+                hls.currentLevel = levelIndex;
+                setCurrentQuality(levelIndex);
+              }
+            }
 
             if (hls.subtitleTracks?.length > 0) {
               mergeHlsSubtitles(hls.subtitleTracks);
@@ -579,6 +641,7 @@ export function useHlsEngine({
         video.volume = clamped;
         video.muted = clamped === 0;
       }
+      onPlaybackPrefsChangeRef.current?.({ volume: clamped, muted: clamped === 0 });
     },
     [setVolumeState, setIsMuted]
   );
@@ -592,11 +655,13 @@ export function useHlsEngine({
       video.volume = restored;
       setVolumeState(restored);
       setIsMuted(false);
+      onPlaybackPrefsChangeRef.current?.({ volume: restored, muted: false });
     } else {
       savedVolumeRef.current = video.volume;
       video.muted = true;
       setVolumeState(0);
       setIsMuted(true);
+      onPlaybackPrefsChangeRef.current?.({ volume: 0, muted: true });
     }
   }, [setVolumeState, setIsMuted]);
 
@@ -605,6 +670,7 @@ export function useHlsEngine({
       const video = videoRef.current;
       if (video) video.playbackRate = speed;
       setPlaybackSpeedState(speed);
+      onPlaybackPrefsChangeRef.current?.({ playbackSpeed: speed });
     },
     [setPlaybackSpeedState]
   );
@@ -613,6 +679,14 @@ export function useHlsEngine({
     (qualityId: number) => {
       if (hlsRef.current) hlsRef.current.currentLevel = qualityId;
       setCurrentQuality(qualityId);
+      if (qualityId === -1) {
+        onPlaybackPrefsChangeRef.current?.({ qualityHeight: 'auto' });
+        return;
+      }
+      const height = hlsRef.current?.levels?.[qualityId]?.height;
+      if (typeof height === 'number') {
+        onPlaybackPrefsChangeRef.current?.({ qualityHeight: height });
+      }
     },
     [setCurrentQuality]
   );
@@ -620,6 +694,14 @@ export function useHlsEngine({
   const selectSubtitle = useCallback(
     (subtitleId: string | number | null) => {
       setCurrentSubtitle(subtitleId);
+      if (subtitleId === null) {
+        onPlaybackPrefsChangeRef.current?.({ subtitleLang: 'off' });
+        return;
+      }
+      const track = subtitlesRef.current.find((t) => t.id === subtitleId);
+      onPlaybackPrefsChangeRef.current?.({
+        subtitleLang: track?.lang || String(subtitleId),
+      });
     },
     [setCurrentSubtitle]
   );
