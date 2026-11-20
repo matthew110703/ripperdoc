@@ -1,5 +1,11 @@
 # @ripperdoc-chrome77/player
 
+## 1.1.0
+
+### Minor Changes
+
+- Add `initialPlaybackPrefs` and `onPlaybackPrefsChange` on NetwatchPlayer, and restore or persist quality, subtitles, speed, and volume via `useHlsEngine`.
+
 ## 1.0.0
 
 ### Major Changes
