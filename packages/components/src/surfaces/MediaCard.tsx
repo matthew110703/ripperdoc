@@ -44,13 +44,14 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   className,
 }) => {
   const imageUrl = variant === 'backdrop' && backdropUrl ? backdropUrl : posterUrl;
+  const showCaption = variant === 'poster' || variant === 'ranked';
 
-  const aspectClass =
+  const widthClass =
     variant === 'backdrop'
-      ? 'media-card-backdrop w-[250px] sm:w-[290px] md:w-[320px] shrink-0 flex-none aspect-video'
+      ? 'media-card-backdrop w-[250px] sm:w-[290px] md:w-[320px]'
       : variant === 'ranked'
-      ? 'media-card-ranked w-[156px] sm:w-[188px] md:w-[212px] shrink-0 flex-none aspect-[2/3]'
-      : 'media-card-poster w-[140px] sm:w-[176px] md:w-[196px] shrink-0 flex-none aspect-[2/3]';
+      ? 'media-card-ranked w-[156px] sm:w-[188px] md:w-[212px]'
+      : 'media-card-poster w-[140px] sm:w-[176px] md:w-[196px]';
 
   const hasValidMatch = typeof matchPercentage === 'number' && matchPercentage > 0;
   const hasValidRating =
@@ -71,17 +72,22 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   };
 
   const cardClassName = cn(
-    'group relative block rounded-lg overflow-hidden bg-[var(--rd-color-surface-container)] border border-[var(--rd-color-outline-variant)]/30 hover:border-[var(--rd-color-primary)] cursor-pointer select-none transition-all duration-300 shadow-sm hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rd-color-focus)] focus-visible:ring-offset-2',
-    aspectClass,
+    'group relative flex flex-col shrink-0 flex-none rounded-lg bg-transparent border-0 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rd-color-focus)] focus-visible:ring-offset-2',
+    widthClass,
     className
   );
 
   const cardBody = (
     <>
-      {/* Poster or Backdrop Image */}
+      <div
+        className={cn(
+          'relative overflow-hidden rounded-lg bg-[var(--rd-color-surface-container)] border border-[var(--rd-color-outline-variant)]/30 group-hover:border-[var(--rd-color-primary)] shadow-sm group-hover:shadow-lg transition-all',
+          variant === 'backdrop' ? 'aspect-video' : 'aspect-[2/3]'
+        )}
+      >
       <img
         src={imageUrl}
-        alt={title}
+        alt=""
         loading="lazy"
         decoding="async"
         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -96,8 +102,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
       {/* Ranked Number Overlay for Top 10 Rails */}
       {variant === 'ranked' && rank !== undefined && (
-        <div className="absolute bottom-7 sm:bottom-2 left-2 z-20 pointer-events-none select-none transition-all">
-          <span className="font-extrabold text-5xl sm:text-6xl md:text-7xl font-sans tracking-tighter text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] leading-none">
+        <div className="absolute bottom-1 left-1 z-20 pointer-events-none select-none">
+          <span className="font-extrabold text-5xl sm:text-6xl font-sans tracking-tighter text-white leading-none [text-shadow:0_2px_10px_rgba(0,0,0,0.9)]">
             {rank}
           </span>
         </div>
@@ -108,39 +114,65 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         <div className="absolute top-2 right-2 z-10 w-2.5 h-2.5 rounded-full bg-[var(--rd-color-primary)] shadow-[0_0_8px_var(--rd-color-primary)]" />
       )}
 
-      {/* Info Overlay — Visible on Touch/Mobile & Hover/Focus on Desktop */}
-      <div className="absolute inset-x-0 bottom-0 sm:inset-0 z-10 bg-gradient-to-t from-black/95 via-black/70 sm:via-black/45 to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-2.5 sm:p-3 text-white">
-        {subtitle && (
-          <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300 mb-0.5 line-clamp-1">
-            {subtitle}
-          </span>
-        )}
-        <h3 className="font-sans font-bold text-xs sm:text-sm text-white line-clamp-1 leading-snug drop-shadow-sm">
-          {title}
-        </h3>
-        <div className="flex items-center justify-between mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] text-zinc-200 gap-1">
-          <div className="flex items-center gap-1.5 min-w-0">
-            {hasValidMatch && (
-              <span className="text-sky-300 font-bold shrink-0">{matchPercentage}%</span>
-            )}
-            {year && <span className="shrink-0">{year}</span>}
-            {meta && <span className="hidden sm:inline line-clamp-1 text-zinc-300">{meta}</span>}
-          </div>
-          {hasValidRating && (
-            <span className="flex items-center gap-0.5 text-amber-300 font-semibold drop-shadow-sm shrink-0">
-              ★ {typeof rating === 'number' ? rating.toFixed(1) : rating}
+      {!showCaption && (
+        <div className="absolute inset-x-0 bottom-0 sm:inset-0 z-10 bg-gradient-to-t from-black/95 via-black/70 sm:via-black/45 to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-2.5 sm:p-3 text-white">
+          {subtitle && (
+            <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300 mb-0.5 line-clamp-1">
+              {subtitle}
             </span>
           )}
+          <h3 className="font-sans font-bold text-xs sm:text-sm text-white line-clamp-1 leading-snug drop-shadow-sm">
+            {title}
+          </h3>
+          <div className="flex items-center justify-between mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] text-zinc-200 gap-1.5">
+            <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
+              {hasValidMatch && (
+                <span className="text-sky-300 font-bold shrink-0">{matchPercentage}%</span>
+              )}
+              {meta && (
+                <span className="hidden sm:inline-block truncate min-w-0 text-zinc-300">
+                  {meta}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {year && <span>{year}</span>}
+              {hasValidRating && (
+                <span className="flex items-center gap-0.5 text-amber-300 font-semibold drop-shadow-sm">
+                  ★ {typeof rating === 'number' ? rating.toFixed(1) : rating}
+                </span>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Optional Playback Progress Bar */}
       {clampedProgress !== null && clampedProgress > 0 && (
         <div className="absolute bottom-0 inset-x-0 z-20 h-1 bg-white/25">
           <div
             className="h-full bg-[var(--rd-color-primary,#558dff)] transition-all"
             style={{ width: `${clampedProgress}%` }}
           />
+        </div>
+      )}
+      </div>
+
+      {showCaption && (
+        <div className="pt-2 px-0.5 text-[var(--rd-color-on-surface)]">
+          {subtitle && (
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rd-color-primary)] line-clamp-1">
+              {subtitle}
+            </p>
+          )}
+          <h3 className="font-sans font-bold text-xs sm:text-sm leading-snug line-clamp-2">{title}</h3>
+          <p className="mt-0.5 flex items-center gap-2 text-[11px] text-[var(--rd-color-on-surface-variant)]">
+            {year && <span>{year}</span>}
+            {hasValidRating && (
+              <span className="text-amber-600 dark:text-amber-300 font-semibold">
+                ★ {typeof rating === 'number' ? rating.toFixed(1) : rating}
+              </span>
+            )}
+          </p>
         </div>
       )}
     </>
