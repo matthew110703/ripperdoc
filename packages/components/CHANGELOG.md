@@ -1,5 +1,11 @@
 # @ripperdoc-chrome77/components
 
+## 1.5.2
+
+### Patch Changes
+
+- Refine `MediaCard` hover UX across vertical (`poster`/`ranked`) and widescreen (`backdrop`) variants: show vertical details on hover/focus-within only, move `year` to the end after rating, and style the rating as a bold amber glass pill with smooth hover reveal micro-motion.
+
 ## 1.5.1
 
 ### Patch Changes

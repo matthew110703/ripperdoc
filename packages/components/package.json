@@ -1,6 +1,6 @@
 {
   "name": "@ripperdoc-chrome77/components",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "Accessible, generic UI components for Ripperdoc design system",
   "type": "module",
   "main": "./dist/index.cjs",
