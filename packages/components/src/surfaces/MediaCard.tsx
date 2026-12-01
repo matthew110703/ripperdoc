@@ -44,7 +44,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   className,
 }) => {
   const imageUrl = variant === 'backdrop' && backdropUrl ? backdropUrl : posterUrl;
-  const showCaption = variant === 'poster' || variant === 'ranked';
+  const isVertical = variant === 'poster' || variant === 'ranked';
 
   const widthClass =
     variant === 'backdrop'
@@ -102,7 +102,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
       {/* Ranked Number Overlay for Top 10 Rails */}
       {variant === 'ranked' && rank !== undefined && (
-        <div className="absolute bottom-1 left-1 z-20 pointer-events-none select-none">
+        <div className="absolute bottom-1.5 left-2 z-20 pointer-events-none select-none">
           <span className="font-extrabold text-5xl sm:text-6xl font-sans tracking-tighter text-white leading-none [text-shadow:0_2px_10px_rgba(0,0,0,0.9)]">
             {rank}
           </span>
@@ -114,34 +114,67 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         <div className="absolute top-2 right-2 z-10 w-2.5 h-2.5 rounded-full bg-[var(--rd-color-primary)] shadow-[0_0_8px_var(--rd-color-primary)]" />
       )}
 
-      {!showCaption && (
-        <div className="absolute inset-x-0 bottom-0 sm:inset-0 z-10 bg-gradient-to-t from-black/95 via-black/70 sm:via-black/45 to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-2.5 sm:p-3 text-white">
-          {subtitle && (
-            <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300 mb-0.5 line-clamp-1">
-              {subtitle}
-            </span>
-          )}
-          <h3 className="font-sans font-bold text-xs sm:text-sm text-white line-clamp-1 leading-snug drop-shadow-sm">
-            {title}
-          </h3>
-          <div className="flex items-center justify-between mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] text-zinc-200 gap-1.5">
-            <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
-              {hasValidMatch && (
-                <span className="text-sky-300 font-bold shrink-0">{matchPercentage}%</span>
-              )}
-              {meta && (
-                <span className="hidden sm:inline-block truncate min-w-0 text-zinc-300">
-                  {meta}
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              {year && <span>{year}</span>}
-              {hasValidRating && (
-                <span className="flex items-center gap-0.5 text-amber-300 font-semibold drop-shadow-sm">
-                  ★ {typeof rating === 'number' ? rating.toFixed(1) : rating}
-                </span>
-              )}
+      {isVertical ? (
+        <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/95 via-black/55 to-black/20 sm:backdrop-blur-[1.5px] opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-all duration-300 ease-out pointer-events-none">
+          <div className="absolute inset-x-3 top-1/2 -translate-y-1/2 text-center sm:translate-y-[calc(-50%+6px)] sm:group-hover:-translate-y-1/2 sm:group-focus-within:-translate-y-1/2 transition-transform duration-300 ease-out">
+            {subtitle && (
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-sky-300 mb-1 line-clamp-1">
+                {subtitle}
+              </span>
+            )}
+            <h3 className="font-sans font-bold text-sm sm:text-[15px] tracking-tight text-white line-clamp-2 leading-snug [text-shadow:0_2px_12px_rgba(0,0,0,0.95)]">
+              {title}
+            </h3>
+          </div>
+          <div className="absolute bottom-2.5 right-2.5 flex items-center justify-end gap-2">
+            {hasValidRating && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/75 border border-amber-400/35 text-amber-300 text-xs sm:text-[13px] font-extrabold tracking-tight shadow-sm tabular-nums">
+                <span aria-hidden="true" className="text-amber-400">★</span>
+                {typeof rating === 'number' ? rating.toFixed(1) : rating}
+              </span>
+            )}
+            {year && (
+              <span className="text-[11px] sm:text-xs font-semibold text-zinc-200/90 tabular-nums drop-shadow-sm">
+                {year}
+              </span>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="absolute inset-x-0 bottom-0 sm:inset-0 z-10 bg-gradient-to-t from-black/95 via-black/55 to-black/10 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-all duration-300 ease-out flex flex-col justify-end p-3 sm:p-3.5 text-white pointer-events-none">
+          <div className="sm:translate-y-1.5 sm:group-hover:translate-y-0 sm:group-focus-within:translate-y-0 transition-transform duration-300 ease-out">
+            {subtitle && (
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-sky-300 mb-0.5 line-clamp-1">
+                {subtitle}
+              </span>
+            )}
+            <h3 className="font-sans font-bold text-sm sm:text-[15px] tracking-tight text-white line-clamp-1 leading-snug drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+              {title}
+            </h3>
+            <div className="flex items-center justify-between mt-1.5 gap-2">
+              <div className="flex items-center gap-2 min-w-0 overflow-hidden text-[11px] text-zinc-300">
+                {hasValidMatch && (
+                  <span className="text-emerald-300 font-bold shrink-0">{matchPercentage}% Match</span>
+                )}
+                {meta && (
+                  <span className="hidden sm:inline-block truncate min-w-0 text-zinc-300/90">
+                    {meta}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {hasValidRating && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/75 border border-amber-400/35 text-amber-300 text-xs sm:text-[13px] font-extrabold tracking-tight shadow-sm tabular-nums">
+                    <span aria-hidden="true" className="text-amber-400">★</span>
+                    {typeof rating === 'number' ? rating.toFixed(1) : rating}
+                  </span>
+                )}
+                {year && (
+                  <span className="text-[11px] sm:text-xs font-semibold text-zinc-200/90 tabular-nums drop-shadow-sm">
+                    {year}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -156,25 +189,6 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         </div>
       )}
       </div>
-
-      {showCaption && (
-        <div className="pt-2 px-0.5 text-[var(--rd-color-on-surface)]">
-          {subtitle && (
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--rd-color-primary)] line-clamp-1">
-              {subtitle}
-            </p>
-          )}
-          <h3 className="font-sans font-bold text-xs sm:text-sm leading-snug line-clamp-2">{title}</h3>
-          <p className="mt-0.5 flex items-center gap-2 text-[11px] text-[var(--rd-color-on-surface-variant)]">
-            {year && <span>{year}</span>}
-            {hasValidRating && (
-              <span className="text-amber-600 dark:text-amber-300 font-semibold">
-                ★ {typeof rating === 'number' ? rating.toFixed(1) : rating}
-              </span>
-            )}
-          </p>
-        </div>
-      )}
     </>
   );
 

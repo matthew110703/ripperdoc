@@ -1,5 +1,11 @@
 # @ripperdoc-chrome77/components
 
+## 1.5.1
+
+### Patch Changes
+
+- Center vertical `MediaCard` (`poster` and `ranked`) titles in the card body and place `year` immediately left of `★ rating` at the bottom-right to avoid rank-number overlap.
+
 ## 1.5.0
 
 ### Minor Changes
